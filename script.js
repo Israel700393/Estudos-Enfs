@@ -1,16 +1,28 @@
+// Função auxiliar para parse seguro de JSON
+function safeJSONParse(key, defaultValue) {
+    try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : defaultValue;
+    } catch (e) {
+        console.warn(`Erro ao carregar ${key}, usando valor padrão:`, e);
+        localStorage.removeItem(key); // Remove dado corrompido
+        return defaultValue;
+    }
+}
+
 // Estado Global
 const state = {
     theme: localStorage.getItem('theme') || 'light',
-    flashcards: JSON.parse(localStorage.getItem('flashcards')) || [],
-    images: JSON.parse(localStorage.getItem('images')) || [],
-    events: JSON.parse(localStorage.getItem('events')) || [],
-    chatHistory: JSON.parse(localStorage.getItem('chatHistory')) || [],
-    notes: JSON.parse(localStorage.getItem('notes')) || [],
+    flashcards: safeJSONParse('flashcards', []),
+    images: safeJSONParse('images', []),
+    events: safeJSONParse('events', []),
+    chatHistory: safeJSONParse('chatHistory', []),
+    notes: safeJSONParse('notes', []),
     currentMonth: new Date().getMonth(),
     currentYear: new Date().getFullYear(),
     studyTime: parseInt(localStorage.getItem('studyTime')) || 0,
-    pomodoroSessions: JSON.parse(localStorage.getItem('pomodoroSessions')) || { today: 0, total: 0, lastDate: new Date().toDateString() },
-    studyHistory: JSON.parse(localStorage.getItem('studyHistory')) || [],
+    pomodoroSessions: safeJSONParse('pomodoroSessions', { today: 0, total: 0, lastDate: new Date().toDateString() }),
+    studyHistory: safeJSONParse('studyHistory', []),
     currentNoteId: null
 };
 
